@@ -45,7 +45,6 @@
         { id: 'series', key: 'series', label: 'Series retro' },
         { id: 'seriesNew', key: 'seriesNew', label: 'Series' },
         { id: 'animados', key: 'animados', label: 'Animados' },
-        { id: 'doramas', key: 'doramas', label: 'Doramas' }
     ];
     const reviewRows = (catalogs = {}) => reviewCatalogs.flatMap(({ id, key, label }) => (catalogs[key] || []).map((item, index) => ({ item, index, section: id, catalog: label, missing: missingInfo(item, { series: ['series','seriesNew'].includes(id) }) })));
     function findMatch(items, data, mediaType = data.tmdbType || 'movie') {

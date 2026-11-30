@@ -121,7 +121,7 @@ const CatalogReview = ({ movies, estrenos, series, seriesNew, animados, doramas,
     return <section className="catalog-review" aria-label="Revisión de información">
         <div className="admin-workflow">
             <h3>Encuentra las fichas incompletas</h3>
-            <p>Revisa Estrenos 2026, Películas, Series, Animados, Doramas y Navidad. Abre una ficha, completa sus datos y guarda; la revisión se actualiza automáticamente.</p>
+            <p>Revisa Estrenos 2026, Películas, Series, Animados y Navidad. Abre una ficha, completa sus datos y guarda; la revisión se actualiza automáticamente.</p>
             <p>En las series se revisan los enlaces de cada episodio. Navidad reúne las fichas marcadas manualmente, sin duplicarlas.</p>
             <p>Se comprueba si los campos tienen información. Los enlaces no se abren ni se comprueba su acceso o reproducción.</p>
             <div className="review-summary" aria-live="polite"><span><strong>{scoped.length}</strong> {scoped.length === 1 ? 'ficha revisada' : 'fichas revisadas'}</span><span><strong>{noDrive}</strong> con enlaces de Google Drive por completar</span><span><strong>{pending.length}</strong> con datos por completar</span></div>
@@ -147,7 +147,7 @@ const ThemeToggle = () => {
 };
 
 const ADMIN_GROUPS = [
-    {label:'Catálogo',ids:['overview','movies','estrenos2026','seriesNew','series','animados','doramas','tudum','review']},
+    {label:'Catálogo',ids:['overview','movies','estrenos2026','seriesNew','series','animados','tudum','review']},
     {label:'Descubrir',ids:['tmdb','trending']},
     {label:'Publicar',ids:['homecovers','notices']},
     {label:'En vivo y música',ids:['tv','radios','videoteca']}
