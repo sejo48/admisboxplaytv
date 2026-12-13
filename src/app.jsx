@@ -3625,7 +3625,7 @@ const { useState, useEffect, useRef, useMemo, useCallback, Component } = React;
                         preserve.has('movies') ? null : fetchSmart(SOURCE_URLS.MOVIES, RAW_URLS.MOVIES, true),
                         preserve.has('estrenos') ? null : fetchSmart(SOURCE_URLS.ESTRENOS2026, RAW_URLS.ESTRENOS2026, true),
                         preserve.has('tudum') ? null : fetchSmart(SOURCE_URLS.TUDUM, RAW_URLS.TUDUM, true),
-                        preserve.has('animados') ? null : fetchSmart(SOURCE_URLS.ANIMADOS, RAW_URLS.ANIMADOS, true),
+                        preserve.has('animados') ? null : fetchSmart(null, RAW_URLS.ANIMADOS, true),
                         preserve.has('doramas') ? null : fetchSmart(SOURCE_URLS.DORAMAS, RAW_URLS.DORAMAS, true),
                         preserve.has('radios') ? null : fetchSmart(SOURCE_URLS.RADIOS, RAW_URLS.RADIOS, true),
                         preserve.has('videoteca') ? null : fetchSmart(SOURCE_URLS.VIDEOTECA, RAW_URLS.VIDEOTECA, true),
