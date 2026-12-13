@@ -4003,7 +4003,7 @@ const { useState, useEffect, useRef, useMemo, useCallback, Component } = React;
                             const raw = localStorage.getItem('boxplay_admin_' + key) || localStorage.getItem('magis_admin_' + key);
                             if (!raw) continue;
                             const data = JSON.parse(raw);
-                            if (!Array.isArray(data) || data.some(item => !item || typeof item !== 'object' || Array.isArray(item))) continue;
+                            if (!Array.isArray(data) || data.some(item => !item || typeof item !== 'object' || Array.isArray(item)) || (key === 'animados' && data.length === 0)) continue;
                             setter(data);
                             loadedCatalogs.current.add(key);
                         } catch (error) { /* Recover this catalog remotely without replacing other drafts. */ }
