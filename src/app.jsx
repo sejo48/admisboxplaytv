@@ -1407,7 +1407,7 @@ const { useState, useEffect, useRef, useMemo, useCallback, Component } = React;
         // ============================================================
         const TrendingImporter = ({
             movies, setMovies,
-            estrenos, setEstrenos,
+            estrenos, setEstrenos, setAnimados,
             showToast, requestConfirm
         }) => {
             const { apiKey, keyStatus, saveKey } = useTmdbKey();
@@ -1530,7 +1530,9 @@ const { useState, useEffect, useRef, useMemo, useCallback, Component } = React;
                 } catch (e) { /* Importación básica si falla el detalle */ }
 
                 if (target === 'estrenos') {
-                    setEstrenos(prev => [{ ...built, id: `est-${Date.now()}-${m.id}` }, ...prev]);
+                    const estrenoItem = { ...built, id: `est-${Date.now()}-${m.id}` };
+                    setEstrenos(prev => [estrenoItem, ...prev]);
+                    syncAnimatedCatalogItem(setAnimados, estrenoItem);
                 } else {
                     setMovies(prev => [{ ...built, id: `mov-${Date.now()}-${m.id}` }, ...prev]);
                 }
@@ -1848,6 +1850,7 @@ const { useState, useEffect, useRef, useMemo, useCallback, Component } = React;
                     setMovies([newMovie, ...movies]);
                     showToast('Película añadida con ficha completa');
                 }
+                syncAnimatedCatalogItem(setAnimados, newItem);
                 setEditingItem(null);
                 setAutoData(null);
             };
@@ -1983,7 +1986,39 @@ const { useState, useEffect, useRef, useMemo, useCallback, Component } = React;
         // ============================================================
         // EDITOR: ESTRENOS 2026 — CON TMDB ENRIQUECIDO
         // ============================================================
-        const Estrenos2026Editor = ({ estrenos, setEstrenos, showToast, requestConfirm, onTestPlayer, initialEdit }) => {
+        const isAnimatedCatalogItem = (movie) => {
+            const values = [
+                ...(Array.isArray(movie?.genres) ? movie.genres : []),
+                ...(Array.isArray(movie?.generos) ? movie.generos : []),
+                movie?.generosTexto || '',
+                movie?.genero || ''
+            ];
+            return values.some(value => {
+                const name = String(typeof value === 'object' ? (value.name || value.nombre || '') : value)
+                    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+                return name === 'animacion' || name === 'animation';
+            });
+        };
+
+        const syncAnimatedCatalogItem = (setAnimados, movie) => {
+            if (!isAnimatedCatalogItem(movie)) return;
+            setAnimados(current => {
+                const index = current.findIndex(item =>
+                    (movie.tmdbId && item.tmdbId && String(item.tmdbId) === String(movie.tmdbId)) ||
+                    (movie.id && item.id === movie.id) ||
+                    ((item.titulo || item.title || '').trim().toLowerCase() === (movie.titulo || movie.title || '').trim().toLowerCase() &&
+                     String(item.year || '') === String(movie.year || ''))
+                );
+                if (index >= 0) {
+                    const updated = [...current];
+                    updated[index] = { ...updated[index], ...movie, id: updated[index].id || movie.id };
+                    return updated;
+                }
+                return [{ ...movie, id: movie.tmdbId ? `anim-${movie.tmdbId}` : `anim-${movie.id || Date.now()}` }, ...current];
+            });
+        };
+
+        const Estrenos2026Editor = ({ estrenos, setEstrenos, animados, setAnimados, showToast, requestConfirm, onTestPlayer, initialEdit }) => {
             const [editingItem, setEditingItem] = useState(initialEdit || null);
             const [editorRef, openEditor] = useInlineEditor(editingItem, setEditingItem);
             const [searchTerm, setSearchTerm] = useState('');
@@ -4107,8 +4142,8 @@ const { useState, useEffect, useRef, useMemo, useCallback, Component } = React;
                             {activeTab === 'notices' && <NoticesEditor showToast={showToast} requestConfirm={requestConfirm} />}
                             {activeTab === 'tmdb' && <TmdbExplorer key={tmdbRequest.key} initialDestination={tmdbRequest.destination} initialType={tmdbRequest.type} onOpenEditor={openCatalogEditor} catalogs={{ movies: [movies, setMovies], estrenos: [estrenos, setEstrenos], tudum: [tudumList, setTudumList], series: [series, setSeries], seriesNew: [seriesNew, setSeriesNew], animados: [animados, setAnimados] }} showToast={showToast} />}
                             {activeTab === 'movies' && (<MoviesEditor initialEdit={editorRequest?.section === 'movies' ? editorRequest.item : null} movies={movies} setMovies={setMovies} showToast={showToast} requestConfirm={requestConfirm} onTestPlayer={openTestPlayer} />)}
-                            {activeTab === 'trending' && (<TrendingImporter movies={movies} setMovies={setMovies} estrenos={estrenos} setEstrenos={setEstrenos} showToast={showToast} requestConfirm={requestConfirm} />)}
-                            {activeTab === 'estrenos2026' && (<Estrenos2026Editor initialEdit={editorRequest?.section === 'estrenos2026' ? editorRequest.item : null} estrenos={estrenos} setEstrenos={setEstrenos} showToast={showToast} requestConfirm={requestConfirm} onTestPlayer={openTestPlayer} />)}
+                            {activeTab === 'trending' && (<TrendingImporter movies={movies} setMovies={setMovies} estrenos={estrenos} setEstrenos={setEstrenos} setAnimados={setAnimados} showToast={showToast} requestConfirm={requestConfirm} />)}
+                            {activeTab === 'estrenos2026' && (<Estrenos2026Editor initialEdit={editorRequest?.section === 'estrenos2026' ? editorRequest.item : null} estrenos={estrenos} setEstrenos={setEstrenos} animados={animados} setAnimados={setAnimados} showToast={showToast} requestConfirm={requestConfirm} onTestPlayer={openTestPlayer} />)}
                             {activeTab === 'tudum' && (<TudumEditor initialEdit={editorRequest?.section === 'tudum' ? editorRequest.item : null} tudumList={tudumList} setTudumList={setTudumList} showToast={showToast} requestConfirm={requestConfirm} onTestPlayer={openTestPlayer} />)}
                             {activeTab === 'seriesNew' && (<SeriesEditor key="seriesNew" catalogLabel="Series" exportFilename="series.json" initialEdit={editorRequest?.section === 'seriesNew' ? editorRequest.item : null} series={seriesNew} setSeries={setSeriesNew} showToast={showToast} requestConfirm={requestConfirm} onTestPlayer={openTestPlayer} />)}
                             {activeTab === 'series' && (<SeriesEditor key="series" initialEdit={editorRequest?.section === 'series' ? editorRequest.item : null} series={series} setSeries={setSeries} showToast={showToast} requestConfirm={requestConfirm} onTestPlayer={openTestPlayer} />)}
